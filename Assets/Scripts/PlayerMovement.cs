@@ -1,28 +1,28 @@
 using UnityEngine;
+using UnityEngine.InputSystem; // new Input System
 
 public class PlayerMovement : MonoBehaviour
 {
-    // [SerializeField] private: shows in the Inspector, but other scripts can't change it.
+    // Drag "Player/Move" from InputSystem_Actions into this field in the Inspector.
+    [SerializeField] private InputActionReference moveAction;
+
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float turnSpeed = 120f; // degrees per second
-
-    // public: shows in the Inspector AND any script can read/write it.
-    // Use it only when another script genuinely needs access.
     public bool canMove = true;
+
+    // An action only produces values while it's enabled.
+    void OnEnable()  => moveAction.action.Enable();
+    void OnDisable() => moveAction.action.Disable();
 
     void Update()
     {
         if (!canMove) return;
 
-        // Old Input Manager (works because Active Input Handling = Both)
-        float forward = Input.GetAxis("Vertical");   // W/S or Up/Down
-        float turn    = Input.GetAxis("Horizontal"); // A/D or Left/Right
+        // Move is a Vector2: x = left/right (A/D), y = forward/back (W/S).
+        // Works the same for WASD, arrow keys and a gamepad left stick.
+        Vector2 input = moveAction.action.ReadValue<Vector2>();
 
-        // Translate = change POSITION. Space.Self (default) moves along the
-        // object's own forward axis, so "forward" follows where it's facing.
-        transform.Translate(Vector3.forward * forward * moveSpeed * Time.deltaTime, Space.Self);
-
-        // Rotate = change ROTATION. Spins around the Y (up) axis in degrees.
-        transform.Rotate(Vector3.up, turn * turnSpeed * Time.deltaTime);
+        transform.Translate(Vector3.forward * input.y * moveSpeed * Time.deltaTime, Space.Self);
+        transform.Rotate(Vector3.up, input.x * turnSpeed * Time.deltaTime);
     }
 }
